@@ -18,9 +18,10 @@ public sealed class StytchOpenApiClientUtil : IStytchOpenApiClientUtil
 
     public StytchOpenApiClientUtil(IStytchOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<StytchOpenApiClient>(async token =>
+        _client = new AsyncSingleton<StytchOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IStytchOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
