@@ -14,6 +14,7 @@ namespace Soenneker.Stytch.OpenApiClientUtil;
 /// <inheritdoc cref="IStytchOpenApiClientUtil" />
 public sealed class StytchOpenApiClientUtil : IStytchOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<StytchOpenApiClient> _client;
 
     public StytchOpenApiClientUtil(IStytchOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class StytchOpenApiClientUtil : IStytchOpenApiClientUtil
             var clientProvider = (IStytchOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new StytchOpenApiClient(requestAdapter);
         });
